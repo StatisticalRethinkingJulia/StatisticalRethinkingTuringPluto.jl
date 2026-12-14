@@ -19,11 +19,10 @@ The notebooks need:
 
 Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the Turing and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)).
 
-1. Clone this project and StatisticalRethinkingTuringPlutoSupport into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
+1. Clone this project into `~/.julia/dev` and install its dependencies, including the registered [StatisticalRethinkingTuringPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl):
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl.git StatisticalRethinkingTuringPlutoSupport
 $ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl.git StatisticalRethinkingTuringPluto
 $ cd StatisticalRethinkingTuringPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
@@ -44,6 +43,17 @@ julia> Pluto.run()
 ## Using Pluto's package management (or not!)
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingTuringPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
+
+To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl.git StatisticalRethinkingTuringPlutoSupport
+$ cd StatisticalRethinkingTuringPluto
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../StatisticalRethinkingTuringPlutoSupport")'
+```
+
+`Pkg.free("StatisticalRethinkingTuringPlutoSupport")` goes back to the registered version.
 
 ## Usage details
 
