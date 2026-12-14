@@ -22,8 +22,11 @@ begin
 	using GraphViz
 	using CausalInference
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ 6897ee2b-d7cf-54f0-b02b-98dc27d5979b

@@ -33,7 +33,9 @@ post = posterior_df(chn)
 Each Stan model of the CmdStan notebook is shown as Stan code in a markdown
 cell, directly followed by the cell with its Turing model. The Stan programs
 themselves are run at the end of the notebook with `compare_with_stan`, to
-compare the posteriors. The notebook ends with `stan_timing`, the elapsed times
+compare the posteriors. `compare_with_stan` and the other Stan functions come
+from the support package's CmdStanExt extension, so the package cell of such a
+notebook has `using CmdStan` after `using StatisticalRethinkingTuringPlutoSupport`. The notebook ends with `stan_timing`, the elapsed times
 of both runs:
 
 * `turing_s`: the Turing run, 4 chains one after another. The first run of a

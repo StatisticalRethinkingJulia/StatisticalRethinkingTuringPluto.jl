@@ -25,8 +25,11 @@ begin
 	# DAG graphics support
 	using GraphViz
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ d833d9e8-ea11-57ad-bc84-d5b0b8c8c571

@@ -44,8 +44,11 @@ begin
 	# Stan specific
 	using SplitApplyCombine
 	
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ 743a8348-2bdc-54eb-ba6f-5c53c029b9e4

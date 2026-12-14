@@ -21,7 +21,7 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
 end
 

@@ -15,8 +15,11 @@ begin
 	using GLM
 	using CairoMakie
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end;
 
 # ╔═╡ ff95fe54-e60f-5d19-8100-10f6e8ba6a47

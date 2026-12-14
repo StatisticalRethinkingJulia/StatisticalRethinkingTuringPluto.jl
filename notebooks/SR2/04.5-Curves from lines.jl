@@ -18,8 +18,11 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 	using StatisticalRethinkingTuringPlutoSupport: scale!   # Makie also exports a scale!
 end
 

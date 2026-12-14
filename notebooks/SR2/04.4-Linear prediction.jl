@@ -16,8 +16,11 @@ begin
 	using CairoMakie
     using LaTeXStrings
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ e43995e3-97d4-5afc-82cf-53a323e6142a

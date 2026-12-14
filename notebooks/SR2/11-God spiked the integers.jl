@@ -15,8 +15,11 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ eae0b2e0-3b77-5010-91f6-1449da3c23ec

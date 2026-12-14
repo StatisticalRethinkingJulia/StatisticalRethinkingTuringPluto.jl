@@ -22,8 +22,11 @@ begin
 	using MCMCChains
 	using MonteCarloMeasurements: Particles
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ 87179cf6-6541-58b0-8209-506c2b3f70f1

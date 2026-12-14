@@ -14,6 +14,7 @@ Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingTuringPluto"))
 begin
 	using CairoMakie
 	using StatisticalRethinkingTuringPlutoSupport
+	using CmdStan
 end
 
 # ╔═╡ 39af97c3-ec1c-513e-8385-ed26728a6c9b

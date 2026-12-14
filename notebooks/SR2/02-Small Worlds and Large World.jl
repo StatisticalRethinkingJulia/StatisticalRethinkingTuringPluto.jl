@@ -28,8 +28,11 @@ begin
 	using PlutoUI
 	using CairoMakie
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end;
 
 # ╔═╡ d181a5c9-32f0-59ba-99b3-974d072a46b2

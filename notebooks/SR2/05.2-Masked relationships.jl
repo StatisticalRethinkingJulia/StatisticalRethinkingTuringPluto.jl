@@ -25,8 +25,11 @@ begin
 	# Causal inference support
 	using CausalInference
 
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ 6d412a58-e9b3-54fc-b33d-6608d624c9ce

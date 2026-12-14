@@ -15,7 +15,7 @@ Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_
 The notebooks need:
 
 * Julia 1.11 or later.
-* For the Stan comparison cells, a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
+* For the Stan comparison cells, a CmdStan installation (≥ 2.40). The notebooks that compare with Stan load CmdStan.jl (`using CmdStan`), which turns on the support package's CmdStanExt extension. Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
 Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the Turing and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)).
 

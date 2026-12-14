@@ -45,8 +45,11 @@ begin
 
 	# Stan specific
 	
-	# Support functions, data, Turing.jl and CmdStan.jl
+	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
+
+	# Stan versions of the models (CmdStanExt)
+	using CmdStan
 end
 
 # ╔═╡ 2e817550-5e10-50b9-88e1-568c2648e26b
