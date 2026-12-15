@@ -23,7 +23,6 @@ begin
 
 	# Stan versions of the models (CmdStanExt)
 	using CmdStan
-	using StatisticalRethinkingTuringPlutoSupport: scale!   # Makie also exports a scale!
 end
 
 # ╔═╡ b2c23a2c-213c-58c1-94b5-2faeccff697c
