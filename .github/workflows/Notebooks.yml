@@ -27,7 +27,8 @@ jobs:
       # test/runtests.jl writes one log per notebook under mktempdir()
       # (not a hidden folder: upload-artifact skips those)
       TMPDIR: ${{ github.workspace }}/nblogs
-      SRP_NTASKS: '4'
+      # 2 at a time: with 4, the runner (16 GB) ran out of memory and lost contact.
+      SRP_NTASKS: '2'
     steps:
       - uses: actions/checkout@v7
 
