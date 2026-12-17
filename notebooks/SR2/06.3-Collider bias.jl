@@ -24,9 +24,6 @@ begin
 
 	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
-
-	# Stan versions of the models (CmdStanExt)
-	using CmdStan
 end
 
 # ╔═╡ 6897ee2b-d7cf-54f0-b02b-98dc27d5979b
@@ -542,26 +539,45 @@ model {
 }
 ";
 
+# ╔═╡ 1557e132-761d-4454-bf78-200b3098df51
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ b1348edf-21b6-44e0-b8cc-df706d2dc426
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 527680be-0633-5466-a853-1a181981a3f3
-stan_models = [
-	("m6.9", stan6_9, (N = nrow(df2), k = 2, happiness = df2.happiness, A = df2.A, mid = df2.mid),
-		posterior_df(chn6_9)),
-	("m6.10", stan6_10, (N = nrow(df2), happiness = df2.happiness, A = df2.A), posterior_df(chn6_10)),
-	("m6.11", stan6_11, (N = nrow(df3), P = df3.P, G = df3.G, C = df3.C), post6_11_df),
-	("m6.12", stan6_12, (N = nrow(df3), P = df3.P, G = df3.G, C = df3.C, U = df3.U), posterior_df(chn6_12)),
-]
+if compare_stan
+	stan_models = [
+		("m6.9", stan6_9, (N = nrow(df2), k = 2, happiness = df2.happiness, A = df2.A, mid = df2.mid),
+			posterior_df(chn6_9)),
+		("m6.10", stan6_10, (N = nrow(df2), happiness = df2.happiness, A = df2.A), posterior_df(chn6_10)),
+		("m6.11", stan6_11, (N = nrow(df3), P = df3.P, G = df3.G, C = df3.C), post6_11_df),
+		("m6.12", stan6_12, (N = nrow(df3), P = df3.P, G = df3.G, C = df3.C, U = df3.U), posterior_df(chn6_12)),
+	]
+end
 
 # ╔═╡ 5debba01-0280-5bbf-8e40-267ee490452b
-stan_results = [compare_with_stan(m...) for m in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(m...) for m in stan_models];
+end
 
 # ╔═╡ fc264251-27c3-56c1-b469-9b7a62ca813c
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ baa7251b-1a5b-59b7-8872-5cb24ed9caf5
 md" The largest difference between the Turing and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 7904599b-27e4-5d17-8669-5018d81028ef
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ 58422054-1ba9-5c29-b426-22986a55efe5
 md"""
@@ -569,7 +585,9 @@ Elapsed time in seconds. `turing_s`: the Turing run, 4 chains one after another 
 """
 
 # ╔═╡ aaf08842-ffe9-5329-884b-471a14575a34
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═4f63cd6b-5dda-5157-af4c-178db680ca41
@@ -610,6 +628,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═9265c627-5767-5f8b-b8f9-e1b43bbf01f2
 # ╟─0b9ecb2f-3b9b-5073-8633-775c4b1d8a17
 # ╟─7bfc8a8e-00b7-539d-954d-88e415738620
+# ╠═1557e132-761d-4454-bf78-200b3098df51
+# ╠═b1348edf-21b6-44e0-b8cc-df706d2dc426
 # ╠═9961588c-6d67-5f7e-9a42-28c69c44fa66
 # ╠═e3666552-5a7f-585d-88a3-95a38d9a6828
 # ╠═8565b3f2-ccfe-5bed-ae3e-a98f088553b3

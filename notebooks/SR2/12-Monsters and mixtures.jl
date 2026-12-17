@@ -17,9 +17,6 @@ begin
 
 	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
-
-	# Stan versions of the models (CmdStanExt)
-	using CmdStan
 end
 
 # ╔═╡ ad2b33bb-0afd-5d68-9ad3-91222f9b832a
@@ -1243,41 +1240,62 @@ model {
 }
 ";
 
+# ╔═╡ 1493ae72-853c-4dbd-80cf-d6c0e525e561
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 2e7b01c4-5900-48df-a91d-884c0bc6f005
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 292a5347-7ff9-526e-b361-01aa74158674
-stan_models = [
-	("m12.1", stan12_1, data12_1, post12_1, (params = [Symbol("a.1"), Symbol("a.2"), :phi, :theta], seed = 1)),
-	("m12.2", stan12_2, data12_2, post12_2, (method = Sample(delta = 0.95), seed = 1)),
-	("m11.11", stan11_11, data12_2, post11_11, (method = Sample(delta = 0.95), seed = 1)),
-	("m12.3", stan12_3, (N = N_days, y = manuscripts), posterior_df(chn12_3), (seed = 1,)),
-	("m12.3_alt", stan12_3_alt, (N = N_days, y = manuscripts), posterior_df(chn12_3), (seed = 1,)),
-	("m12.4", stan12_4, data12_4, posterior_df(chn12_4), (seed = 1,)),
-	("m12.5", stan12_5, data12_5, post12_5, (seed = 1,)),
-	("m12.6", stan12_6, data12_6, post12_6, (seed = 1,)),
-	("m12.7", stan12_7, data12_7, post12_7, (seed = 1,)),
-];
+if compare_stan
+	stan_models = [
+		("m12.1", stan12_1, data12_1, post12_1, (params = [Symbol("a.1"), Symbol("a.2"), :phi, :theta], seed = 1)),
+		("m12.2", stan12_2, data12_2, post12_2, (method = Sample(delta = 0.95), seed = 1)),
+		("m11.11", stan11_11, data12_2, post11_11, (method = Sample(delta = 0.95), seed = 1)),
+		("m12.3", stan12_3, (N = N_days, y = manuscripts), posterior_df(chn12_3), (seed = 1,)),
+		("m12.3_alt", stan12_3_alt, (N = N_days, y = manuscripts), posterior_df(chn12_3), (seed = 1,)),
+		("m12.4", stan12_4, data12_4, posterior_df(chn12_4), (seed = 1,)),
+		("m12.5", stan12_5, data12_5, post12_5, (seed = 1,)),
+		("m12.6", stan12_6, data12_6, post12_6, (seed = 1,)),
+		("m12.7", stan12_7, data12_7, post12_7, (seed = 1,)),
+	];
+end
 
 # ╔═╡ 390dce3d-ef05-5a26-8d25-4ca94e881894
-stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
-	for (name, prog, data, post, kwargs) in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
+		for (name, prog, data, post, kwargs) in stan_models];
+end
 
 # ╔═╡ a7f2f9ac-5761-5fcb-aace-9c6c89c79a85
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 54a58d4e-2068-5a32-ac09-34a27da02658
 md" The largest difference between the Turing and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 5eaed7f6-a38c-5b45-b410-35295918a887
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ 0f495728-89f9-5777-8251-53481552aa06
 md" m12.4 fitted with `quap()`: the `turing_quap` mode against CmdStan.jl's `quap` mode."
 
 # ╔═╡ 3fbd439b-3fff-5481-90a8-7f5168f9810e
-let
-	qs = quap(stan_results[findfirst(r -> r.timing.model == "m12.4", stan_results)].model;
-		data = data12_4, init = (cutpoints = [-2, -1, 0, 1, 2, 2.5],), seed = 1)
-	DataFrame(parameter = q12_4.names, mode_turing_quap = q12_4.mode,
-		mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q12_4.names])
+if compare_stan
+	let
+		qs = quap(stan_results[findfirst(r -> r.timing.model == "m12.4", stan_results)].model;
+			data = data12_4, init = (cutpoints = [-2, -1, 0, 1, 2, 2.5],), seed = 1)
+		DataFrame(parameter = q12_4.names, mode_turing_quap = q12_4.mode,
+			mode_stan_quap = [qs.mode[findfirst(==(p), qs.names)] for p in q12_4.names])
+	end
 end
 
 # ╔═╡ 92ff387e-fbbe-533a-9def-d710d57e26eb
@@ -1286,7 +1304,9 @@ Elapsed time in seconds. `turing_s`: the Turing run, 4 chains one after another 
 """
 
 # ╔═╡ 0cc361f2-d2cd-5ea0-998d-a45b9b64be67
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ 3740907e-bf80-5021-bf54-bb50da24a918
 md" ## 12.6 - Practice."
@@ -1435,6 +1455,8 @@ hurricanes = CSV.read(sr_datadir("Hurricanes.csv"), DataFrame)
 # ╠═b6e44796-0104-5951-93a1-5c70118765c2
 # ╟─0d38c250-c9f6-53b0-a20a-d8d271c92203
 # ╟─aa7db870-c8f8-5feb-8074-dd48edf64a99
+# ╠═1493ae72-853c-4dbd-80cf-d6c0e525e561
+# ╠═2e7b01c4-5900-48df-a91d-884c0bc6f005
 # ╠═08bed4c2-aee1-57b4-83a4-aa4a04159749
 # ╠═0dc482a5-bec8-5b6e-93f4-ce6f1d716616
 # ╠═ed153b16-3efd-587b-b802-8785431d6ee1

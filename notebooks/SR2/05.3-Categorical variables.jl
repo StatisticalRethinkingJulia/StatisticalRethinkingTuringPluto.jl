@@ -25,9 +25,6 @@ begin
 
 	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
-
-	# Stan versions of the models (CmdStanExt)
-	using CmdStan
 end
 
 # ╔═╡ 0477fd0b-1d35-5f02-8d5a-bddeb071f2a3
@@ -380,27 +377,46 @@ model {
 }
 ";
 
+# ╔═╡ 5a3f0e8e-5fd1-4036-a3c7-61699354f9ff
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ f2602a70-37bf-448f-b499-23eba056a081
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 413baebd-569c-585c-ab42-09ca2b557cbb
-stan_models = [
-	("m5.8", stan5_8, (N = size(howell1, 1), male = howell1.male, weight = howell1.weight,
-		height = howell1.height, age = howell1.age, sex = howell1.sex), post5_8),
-	("m5.9", stan5_9, (N = size(milk, 1), clade_id = milk.clade_id, K = milk.kcal_per_g_s,
-		k = length(clades)), post5_9_df),
-	("m5.10", stan5_10, (N = nrow(milk), K = milk.kcal_per_g_s, clade_id = milk.clade_id,
-		house = milk.house), post5_10_df),
-]
+if compare_stan
+	stan_models = [
+		("m5.8", stan5_8, (N = size(howell1, 1), male = howell1.male, weight = howell1.weight,
+			height = howell1.height, age = howell1.age, sex = howell1.sex), post5_8),
+		("m5.9", stan5_9, (N = size(milk, 1), clade_id = milk.clade_id, K = milk.kcal_per_g_s,
+			k = length(clades)), post5_9_df),
+		("m5.10", stan5_10, (N = nrow(milk), K = milk.kcal_per_g_s, clade_id = milk.clade_id,
+			house = milk.house), post5_10_df),
+	]
+end
 
 # ╔═╡ 45b6815b-6978-5c89-921e-545b12da17d5
-stan_results = [compare_with_stan(m...) for m in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(m...) for m in stan_models];
+end
 
 # ╔═╡ d66b87da-0d68-5b6a-9565-dc2f5277821e
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 682d1e48-787c-5892-acad-75c3fd77bd08
 md" The largest difference between the Turing and the Stan posterior means, in units of their standard deviation:"
 
 # ╔═╡ 77042f4e-6919-5ada-8576-1b64de2b0a8f
-maximum(abs, stan_comparison.z)
+if compare_stan
+	maximum(abs, stan_comparison.z)
+end
 
 # ╔═╡ a8bb72a1-d686-5057-9c12-be36ccce3678
 md"""
@@ -408,7 +424,9 @@ Elapsed time in seconds. `turing_s`: the Turing run, 4 chains one after another 
 """
 
 # ╔═╡ 6047891c-26c7-5f8c-b751-6b90a2833ea3
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ Cell order:
 # ╠═76c82c01-5575-5d03-a1a5-dd292d9c6965
@@ -452,6 +470,8 @@ stan_timing = DataFrame(map(r -> r.timing, stan_results))
 # ╠═648a7e1c-690a-5561-8344-0303f0162333
 # ╠═a8ad67f2-5799-5ee5-972d-45be049885f9
 # ╟─1c4f8d6a-9657-57ae-87ed-43527136fc06
+# ╠═5a3f0e8e-5fd1-4036-a3c7-61699354f9ff
+# ╠═f2602a70-37bf-448f-b499-23eba056a081
 # ╠═d217263b-abfc-579e-827f-598bc33628f6
 # ╠═f945d861-210f-5000-891f-e6fa1287dc5d
 # ╠═d91492a8-4724-5b67-9905-f78e63645040

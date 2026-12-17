@@ -20,9 +20,6 @@ begin
 
 	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
-
-	# Stan versions of the models (CmdStanExt)
-	using CmdStan
 end
 
 # ╔═╡ 4d831c8f-3312-56d9-8381-e829a220cfe9
@@ -2169,46 +2166,67 @@ model {
 }
 ";
 
+# ╔═╡ 23b6fcdf-9dc4-4c10-8c5e-fb37c08ef02b
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 069dfe6f-a236-49ae-9911-22b16f37a1a1
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ b3497fa6-ee2c-578a-9736-aff068d60c1f
-stan_models = [
-	("m14.1", stan14_1, data14_1, post14_1, (seed = 1,)),
-	("m14.2", stan14_2, data14_2, post14_2, (seed = 4387510,)),
-	("m14.3", stan14_3, data14_2, post14_3, (seed = 4387510,)),
-	("m14.4", stan14_4, data14_4, posterior_df(chn14_4), (seed = 1,)),
-	("m14.5", stan14_5, data14_4, posterior_df(chn14_5), (seed = 1,)),
-	("m14.6", stan14_6, data14_4, post14_6, (seed = 1,)),
-	("m14.4x", stan14_4, data14_4x, posterior_df(chn14_4x), (seed = 1,)),
-	("m14.6x", stan14_6, data14_4x, post14_6x, (seed = 1,)),
-	("m14.7", stan14_7, data14_7, post14_7,
-		(params = [:a, Symbol.(names(post14_7, r"^(gr|sigma_gr|Rho_gr|sigma_d|Rho_d)"))...], seed = 1)),
-	("m14.8", stan14_8, data14_8, post14_8, (seed = 1,)),
-	("m14.8nc", stan14_8nc, data14_8, post14_8nc, (seed = 1,)),
-	("m14.9", stan14_9, data14_9, posterior_df(chn14_9), (seed = 1,)),
-	("m14.10", stan14_10, merge(data14_9, (R = V ./ maximum(V),)), posterior_df(chn14_10), (seed = 1,)),
-	("m14.11", stan14_11, merge(data14_9, (Dmat = Dmat_scaled,)), posterior_df(chn14_11), (seed = 1,)),
-];
+if compare_stan
+	stan_models = [
+		("m14.1", stan14_1, data14_1, post14_1, (seed = 1,)),
+		("m14.2", stan14_2, data14_2, post14_2, (seed = 4387510,)),
+		("m14.3", stan14_3, data14_2, post14_3, (seed = 4387510,)),
+		("m14.4", stan14_4, data14_4, posterior_df(chn14_4), (seed = 1,)),
+		("m14.5", stan14_5, data14_4, posterior_df(chn14_5), (seed = 1,)),
+		("m14.6", stan14_6, data14_4, post14_6, (seed = 1,)),
+		("m14.4x", stan14_4, data14_4x, posterior_df(chn14_4x), (seed = 1,)),
+		("m14.6x", stan14_6, data14_4x, post14_6x, (seed = 1,)),
+		("m14.7", stan14_7, data14_7, post14_7,
+			(params = [:a, Symbol.(names(post14_7, r"^(gr|sigma_gr|Rho_gr|sigma_d|Rho_d)"))...], seed = 1)),
+		("m14.8", stan14_8, data14_8, post14_8, (seed = 1,)),
+		("m14.8nc", stan14_8nc, data14_8, post14_8nc, (seed = 1,)),
+		("m14.9", stan14_9, data14_9, posterior_df(chn14_9), (seed = 1,)),
+		("m14.10", stan14_10, merge(data14_9, (R = V ./ maximum(V),)), posterior_df(chn14_10), (seed = 1,)),
+		("m14.11", stan14_11, merge(data14_9, (Dmat = Dmat_scaled,)), posterior_df(chn14_11), (seed = 1,)),
+	];
+end
 
 # ╔═╡ bc14cdff-f9ec-522b-b42f-75fde8530ec3
-stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
-	for (name, prog, data, post, kwargs) in stan_models];
+if compare_stan
+	stan_results = [compare_with_stan(name, prog, data, post; kwargs...)
+		for (name, prog, data, post, kwargs) in stan_models];
+end
 
 # ╔═╡ aaa78a09-89bf-585c-b438-0ea5cbfc8d57
-stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+if compare_stan
+	stan_comparison = mapreduce(r -> r.comparison, vcat, stan_results)
+end
 
 # ╔═╡ 23ee5be0-413c-5dd4-affd-3b24e88c2338
 md" The largest difference between the Turing and the Stan posterior means, in units of their standard deviation, without the centered m14.2, which has divergent transitions with both samplers:"
 
 # ╔═╡ b6e38a1c-33ac-5e9a-943c-698bb5a26e0c
-maximum(abs, filter(r -> r.model != "m14.2" && !isnan(r.z), stan_comparison).z)
+if compare_stan
+	maximum(abs, filter(r -> r.model != "m14.2" && !isnan(r.z), stan_comparison).z)
+end
 
 # ╔═╡ ee4c12aa-3d91-5f93-9805-55e0afa6c61e
 md" The number of divergent transitions of both samplers:"
 
 # ╔═╡ d7f56713-c7b6-521e-989d-3ff42368381c
-DataFrame(model = [r.timing.model for r in stan_results],
-	turing = [divergences(c) for c in (chn14_1, chn14_2, chn14_3, chn14_4, chn14_5, chn14_6, chn14_4x,
-		chn14_6x, chn14_7, chn14_8, chn14_8nc, chn14_9, chn14_10, chn14_11)],
-	stan = [sum(sampler_diagnostics(r.fit).divergent) for r in stan_results])
+if compare_stan
+	DataFrame(model = [r.timing.model for r in stan_results],
+		turing = [divergences(c) for c in (chn14_1, chn14_2, chn14_3, chn14_4, chn14_5, chn14_6, chn14_4x,
+			chn14_6x, chn14_7, chn14_8, chn14_8nc, chn14_9, chn14_10, chn14_11)],
+		stan = [sum(sampler_diagnostics(r.fit).divergent) for r in stan_results])
+end
 
 # ╔═╡ f62dfc13-0245-529a-ac6b-90e32116c9d0
 md"""
@@ -2216,7 +2234,9 @@ Elapsed time in seconds. `turing_s`: the Turing run, 4 chains one after another 
 """
 
 # ╔═╡ d4b2159c-a87d-5fe7-b7c1-872ec7f54961
-stan_timing = DataFrame(map(r -> r.timing, stan_results))
+if compare_stan
+	stan_timing = DataFrame(map(r -> r.timing, stan_results))
+end
 
 # ╔═╡ e0bf2965-7545-5d67-9ab6-2fdc3f651ffc
 md" With its 656 parameters, m14.7 is the slowest model with Turing (about 5 minutes, against half a minute for Stan's chains): a ReverseDiff gradient is still much slower than the gradients Stan computes in C++. The models with a 151 × 151 covariance matrix (m14.10, m14.11) are several times slower than Stan too: ForwardDiff carries every matrix element as a dual number. The small models take about as long as Stan."
@@ -2431,6 +2451,8 @@ cov_S(sa, sb, rho) = [sa^2 sa*sb*rho; sa*sb*rho sb^2]
 # ╟─57a17f51-3f66-5152-af9f-0a2ac2ce76d6
 # ╠═6e113367-3932-571e-8b79-f1d256f7cc3c
 # ╟─b8151e67-1e09-501b-bd54-076166876783
+# ╠═23b6fcdf-9dc4-4c10-8c5e-fb37c08ef02b
+# ╠═069dfe6f-a236-49ae-9911-22b16f37a1a1
 # ╠═1cae5836-d9ab-51bb-ad77-3970f35607ea
 # ╠═3bbfa10d-809a-55da-a327-f1e31ba59566
 # ╠═b701bc17-b598-55d6-9bff-8588278b835b

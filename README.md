@@ -17,9 +17,9 @@ Support functions, the Turing helpers (`turing_sample`, `posterior_df`, `turing_
 The notebooks need:
 
 * Julia 1.11 or later.
-* For the Stan comparison cells, a CmdStan installation (≥ 2.40). The notebooks that compare with Stan load CmdStan.jl (`using CmdStan`), which turns on the support package's CmdStanExt extension. Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
+* Only for the Stan comparison cells: CmdStan.jl and a CmdStan installation (≥ 2.40). CmdStan.jl is not part of this project; add it to your default environment (`julia -e 'using Pkg; Pkg.add("CmdStan")'`), from where the notebooks load it. Point CmdStan.jl to the CmdStan installation with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
-Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the Turing and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)).
+Each notebook ends with the Stan comparison: the posteriors side by side (`stan_comparison`) and the elapsed times of the Turing and CmdStan runs (`stan_timing`, see [docs/Translation.md](docs/Translation.md)). These cells only run when `compare_stan` is `true`: set it in the notebook's `compare_stan` cell, or start Julia (or Pluto) with the environment variable `SRP_STAN=true`. The default is `false`, so a normal run needs neither CmdStan.jl nor a CmdStan installation.
 
 1. Clone this project into `~/.julia/dev` and install its dependencies, including the registered [StatisticalRethinkingTuringPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPlutoSupport.jl):
 
@@ -106,7 +106,7 @@ Any feedback is appreciated. Please open an issue if you have questions or sugge
 $ julia --project=. test/runtests.jl
 ```
 
-`SRP_NOTEBOOKS` (run only notebooks whose path contains this text), `SRP_NTASKS` (notebooks run at once, default 4) and `SRP_TIMEOUT` (seconds per notebook, default 2400) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. The tests of the Turing helpers are in StatisticalRethinkingTuringPlutoSupport.jl.
+`SRP_NOTEBOOKS` (run only notebooks whose path contains this text), `SRP_NTASKS` (notebooks run at once, default 4), `SRP_TIMEOUT` (seconds per notebook, default 2400) and `SRP_STAN` (`true`: also run the Stan comparisons, which needs CmdStan.jl in your default environment and a CmdStan installation) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. The tests of the Turing helpers are in StatisticalRethinkingTuringPlutoSupport.jl.
 
 ## Acknowledgements
 
