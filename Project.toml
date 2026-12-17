@@ -43,9 +43,6 @@ StatisticalRethinkingTuringPlutoSupport = "541c7e37-2d98-499f-ad33-62b08dfd61d6"
 StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
 StatsFuns = "4c63d2b9-4356-54db-8cca-17b64c39e42c"
 
-[sources]
-StatisticalRethinkingTuringPlutoSupport = {path = "../StatisticalRethinkingTuringPlutoSupport"}
-
 [compat]
 StatisticalRethinking = "6"
 StatisticalRethinkingTuringPlutoSupport = "0.1"

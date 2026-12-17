@@ -1,5 +1,7 @@
 # StatisticalRethinkingTuringPluto.jl
 
+[![Notebooks](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/actions/workflows/Notebooks.yml/badge.svg)](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingTuringPluto.jl/actions/workflows/Notebooks.yml)
+
 ## Purpose
 
 As stated many times by the author in his [online lectures](https://www.youtube.com/watch?v=ENxTrFf9a7c&list=PLDcUM9US4XdNM4Edgs7weiyIguLSToZRI), StatisticalRethinking is a hands-on course. This project is intended to assist with the hands-on aspect of learning the key ideas in StatisticalRethinking.
@@ -57,7 +59,7 @@ $ julia --project=. -e 'using Pkg; Pkg.develop(path = "../StatisticalRethinkingT
 
 ## Usage details
 
-The "rethinking" data files the notebooks use are stored in StatisticalRethinkingTuringPlutoSupport and can be accessed via `sr_datadir(...)`.
+The "rethinking" data files the notebooks use are stored in [StatisticalRethinking.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinking.jl) and can be accessed via `sr_datadir(...)`, which StatisticalRethinkingTuringPlutoSupport re-exports.
 
 ## Notebooks
 
