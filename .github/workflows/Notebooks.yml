@@ -42,6 +42,8 @@ jobs:
       # 2 at a time: Turing notebooks need more memory than the runner (16 GB) has for 4.
       SRP_NTASKS: '2'
       SRP_NOTEBOOKS: ${{ matrix.group.notebooks }}
+      # Seconds per notebook (default 2400): chapter 14 needs about an hour on the runner.
+      SRP_TIMEOUT: '5400'
     steps:
       - uses: actions/checkout@v7
 
