@@ -85,7 +85,7 @@ md" The draft model m5.5_draft, fitted to the complete cases."
 md"""
 ##### The Turing models
 
-Except m5.7_A, the Stan models of this notebook are Gaussian regressions of the form introduced in the 05.1 notebook, so they use `Regression` from the support package: `Regression(y, (bN = NC,), a_sd, b_sd)` is the model with outcome `y`, intercept `a ~ Normal(0, a_sd)`, slope `bN ~ Normal(0, b_sd)` on predictor `NC`, and `sigma ~ Exponential(1)`. `turing_sample(m)` samples it.
+Each Stan model of the CmdStan notebook is directly followed by its Turing version, as in the 05.1 notebook.
 """
 
 # ╔═╡ 27081760-a584-54ea-b94f-0cc0a1a4656f
@@ -114,10 +114,19 @@ model {
 ```
 """
 
+# ╔═╡ 3fe2ec1c-a63f-4826-9108-b701f7983304
+@model function m5_5_draft(K, NC)
+	a ~ Normal(0, 1)
+	bN ~ Normal(0, 1)
+	sigma ~ Exponential(1)
+	for i in eachindex(K)
+		K[i] ~ Normal(a + bN * NC[i], sigma)
+	end
+end
+
 # ╔═╡ 19e10296-fc4a-5b8b-ab18-092bd66d4f20
 begin
-	m5_5_draft = Regression(df.kcal_per_g_s, (bN = df.neocortex_perc_s,), 1.0, 1.0)
-	chn5_5_draft = turing_sample(m5_5_draft; rng = Xoshiro(550))
+	chn5_5_draft = turing_sample(m5_5_draft(df.kcal_per_g_s, df.neocortex_perc_s); rng = Xoshiro(550))
 	turing_summary(chn5_5_draft)
 end
 
@@ -184,10 +193,19 @@ model {
 ```
 """
 
+# ╔═╡ fc7a248d-9543-4a04-97fe-1bb041e26071
+@model function m5_5_1(K, NC)
+	a ~ Normal(0, 0.2)
+	bN ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(K)
+		K[i] ~ Normal(a + bN * NC[i], sigma)
+	end
+end
+
 # ╔═╡ 1513b2b9-3f9d-5a3b-8b90-475d7b40aa0c
 begin
-	m5_5_1 = Regression(df.kcal_per_g_s, (bN = df.neocortex_perc_s,), 0.2, 0.5)
-	chn5_5_1 = turing_sample(m5_5_1; rng = Xoshiro(551))
+	chn5_5_1 = turing_sample(m5_5_1(df.kcal_per_g_s, df.neocortex_perc_s); rng = Xoshiro(551))
 	turing_summary(chn5_5_1)
 end
 
@@ -225,10 +243,19 @@ model {
 ```
 """
 
+# ╔═╡ 20949408-2557-4cb4-9109-175d24d1d7e1
+@model function m5_5_2(K, LM)
+	a ~ Normal(0, 0.2)
+	bLM ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(K)
+		K[i] ~ Normal(a + bLM * LM[i], sigma)
+	end
+end
+
 # ╔═╡ a53a727d-5c02-5113-8ae4-fcb0081f4aae
 begin
-	m5_5_2 = Regression(df.kcal_per_g_s, (bLM = df.lmass_s,), 0.2, 0.5)
-	chn5_5_2 = turing_sample(m5_5_2; rng = Xoshiro(552))
+	chn5_5_2 = turing_sample(m5_5_2(df.kcal_per_g_s, df.lmass_s); rng = Xoshiro(552))
 	turing_summary(chn5_5_2)
 end
 
@@ -295,10 +322,19 @@ model {
 ```
 """
 
+# ╔═╡ b4236a5b-eccf-4aa8-8eef-741563eca6a7
+@model function m5_5(K, NC)
+	a ~ Normal(0, 0.2)
+	bN ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(K)
+		K[i] ~ Normal(a + bN * NC[i], sigma)
+	end
+end
+
 # ╔═╡ 770b08fc-5768-539a-be0a-ba242d6dafb0
 begin
-	m5_5 = Regression(df.kcal_per_g_s, (bN = df.neocortex_perc_s,), 0.2, 0.5)
-	chn5_5 = turing_sample(m5_5; rng = Xoshiro(55))
+	chn5_5 = turing_sample(m5_5(df.kcal_per_g_s, df.neocortex_perc_s); rng = Xoshiro(55))
 	turing_summary(chn5_5)
 end
 
@@ -330,10 +366,19 @@ model {
 ```
 """
 
+# ╔═╡ 6bc1e527-7131-4e13-a65b-45abcc1163fc
+@model function m5_6(K, M)
+	a ~ Normal(0, 0.2)
+	bM ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(K)
+		K[i] ~ Normal(a + bM * M[i], sigma)
+	end
+end
+
 # ╔═╡ 832b2547-5114-5e73-8424-590a2bd9f516
 begin
-	m5_6 = Regression(df.kcal_per_g_s, (bM = df.lmass_s,), 0.2, 0.5)
-	chn5_6 = turing_sample(m5_6; rng = Xoshiro(56))
+	chn5_6 = turing_sample(m5_6(df.kcal_per_g_s, df.lmass_s); rng = Xoshiro(56))
 	turing_summary(chn5_6)
 end
 
@@ -368,10 +413,20 @@ model {
 ```
 """
 
+# ╔═╡ 7791ba70-f934-42db-a2c8-62636fba86cb
+@model function m5_7(K, M, NC)
+	a ~ Normal(0, 0.2)
+	bM ~ Normal(0, 0.5)
+	bN ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(K)
+		K[i] ~ Normal(a + bM * M[i] + bN * NC[i], sigma)
+	end
+end
+
 # ╔═╡ e8e6e0f5-c3ce-5160-af10-0b2a88c2c435
 begin
-	m5_7 = Regression(df.kcal_per_g_s, (bM = df.lmass_s, bN = df.neocortex_perc_s), 0.2, 0.5)
-	chn5_7 = turing_sample(m5_7; rng = Xoshiro(57))
+	chn5_7 = turing_sample(m5_7(df.kcal_per_g_s, df.lmass_s, df.neocortex_perc_s); rng = Xoshiro(57))
 	turing_summary(chn5_7)
 end
 
@@ -499,7 +554,7 @@ end;
 
 # ╔═╡ 29750d1f-1c31-5caa-a2de-cee333afd1b2
 md"""
-m5.7_A has two outcomes, K and NC, each with its own regression, so it is written out rather than built from `Regression`:
+m5.7_A has two outcomes, K and NC, each with its own regression:
 """
 
 # ╔═╡ 4589812d-990f-59f3-a7a2-08818f49bb7c
@@ -1088,6 +1143,7 @@ end
 # ╟─030109d5-ac0c-5ec9-a8bc-ec66ed6cd825
 # ╟─5939fc75-b3a1-51f9-832c-775a79612f7a
 # ╟─27081760-a584-54ea-b94f-0cc0a1a4656f
+# ╠═3fe2ec1c-a63f-4826-9108-b701f7983304
 # ╠═19e10296-fc4a-5b8b-ab18-092bd66d4f20
 # ╠═45e70102-8e7a-529b-b690-4a8563d5873e
 # ╟─b19ace58-b9d2-53c6-9ae5-0a68831f10b7
@@ -1096,19 +1152,24 @@ end
 # ╟─3ce646d6-3ab3-551f-b966-5ff49fe24798
 # ╟─18b46c78-b231-5f82-a1f4-cdcfc791afa6
 # ╟─62853034-5b6f-55b9-9f6a-5630fb7a163a
+# ╠═fc7a248d-9543-4a04-97fe-1bb041e26071
 # ╠═1513b2b9-3f9d-5a3b-8b90-475d7b40aa0c
 # ╠═75a43957-a856-51c3-a64e-51aceb25a55f
 # ╟─2086217c-9644-592b-b654-282f18b16638
+# ╠═20949408-2557-4cb4-9109-175d24d1d7e1
 # ╠═a53a727d-5c02-5113-8ae4-fcb0081f4aae
 # ╠═4f933d96-de11-523c-829d-bd2b304ca207
 # ╟─806f1a82-b735-5ac1-abed-aef2a9c63995
 # ╠═f9182311-4a6f-553a-9f2f-59a086977db9
 # ╠═0f0fe84b-844e-5832-b93e-e3d46e3dc915
 # ╟─411257d7-5826-584f-8c6c-4f82a5fda623
+# ╠═b4236a5b-eccf-4aa8-8eef-741563eca6a7
 # ╠═770b08fc-5768-539a-be0a-ba242d6dafb0
 # ╟─c6facf85-60e2-541e-82e6-7d06ebb607e3
+# ╠═6bc1e527-7131-4e13-a65b-45abcc1163fc
 # ╠═832b2547-5114-5e73-8424-590a2bd9f516
 # ╟─de35e1ad-91a2-5a64-bcad-d017b19a5048
+# ╠═7791ba70-f934-42db-a2c8-62636fba86cb
 # ╠═e8e6e0f5-c3ce-5160-af10-0b2a88c2c435
 # ╟─c04113f6-c96e-5a7d-97e4-cf61625e0d69
 # ╠═778ca38d-7164-5d9d-a1e7-a163112a8168

@@ -124,13 +124,18 @@ Stan's `vector[k] a;` with `mu[i] = a[clade_id[i]]` becomes
 `a ~ filldist(Normal(0, 0.5), k)` and `a[clade_id[i]]` in the model. The draws
 are named `a.1`, `a.2`, …, as in Stan's `posterior_df`. See the 05.3 notebook.
 
-## Families of models
+## Gaussian regressions
 
-When several Stan models of a notebook differ only in their predictors, one
-model can serve them all; see `Regression` in the support package, used from
-the 05.1 notebook on. Its predictors are a NamedTuple keyed by the name of
-their slope; `turing_sample(m)` and `turing_quap(m)` name the slopes after
-those keys.
+Many models of chapters 5 and 6 differ only in their predictors and priors. The
+notebooks write each one out, next to its Stan version. For your own models of
+this form, the support package has a shortcut, `Regression`. Its predictors are
+a NamedTuple keyed by the name of their slope; `turing_sample(m)` and
+`turing_quap(m)` name the slopes after those keys:
+
+```julia
+m5_3 = Regression(D, (bA = A, bM = M), 0.2, 0.5)   # prior sds of a and of the slopes
+chn5_3 = turing_sample(m5_3)
+```
 
 ## Quadratic approximation
 

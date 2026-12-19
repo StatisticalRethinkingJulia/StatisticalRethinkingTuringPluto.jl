@@ -146,7 +146,7 @@ end
 md"""
 ##### The Turing models
 
-All Stan models of this notebook are Gaussian regressions, so each is a `Regression` from the support package (see the 05.1 notebook), directly under its Stan model. The intercept and the slopes share one prior: `Regression(Y, (b_CB = B, b_CY = C, b_XY = X), 2.0, 2.0)` is m6.13, with `a` and the slopes `~ Normal(0, 2)` and `sigma ~ Exponential(1)`.
+Each Stan model of the CmdStan notebook is directly followed by its Turing version, as in the 05.1 notebook.
 """
 
 # ╔═╡ 592a5370-b61d-513a-8759-f45bc080b3b4
@@ -181,10 +181,21 @@ model {
 ```
 """
 
+# ╔═╡ 23fc15cf-b653-4027-a096-172f5708ac5c
+@model function m6_13(Y, B, C, X)
+	a ~ Normal(0, 2)
+	b_CB ~ Normal(0, 2)
+	b_CY ~ Normal(0, 2)
+	b_XY ~ Normal(0, 2)
+	sigma ~ Exponential(1)
+	for i in eachindex(Y)
+		Y[i] ~ Normal(a + b_CB * B[i] + b_CY * C[i] + b_XY * X[i], sigma)
+	end
+end
+
 # ╔═╡ e7a83732-3a75-5d7f-a7ad-10a8df69e582
 begin
-	m6_13 = Regression(df1.Y, (b_CB = df1.B, b_CY = df1.C, b_XY = df1.X), 2.0, 2.0)
-	chn6_13 = turing_sample(m6_13; rng = Xoshiro(613))
+	chn6_13 = turing_sample(m6_13(df1.Y, df1.B, df1.C, df1.X); rng = Xoshiro(613))
 	turing_summary(chn6_13)
 end
 
@@ -217,10 +228,20 @@ model {
 ```
 """
 
+# ╔═╡ cb9da939-2f6c-47ec-8bd1-b99e7645fb42
+@model function m6_14(Y, C, X)
+	a ~ Normal(0, 1)
+	b_CY ~ Normal(0, 1)
+	b_XY ~ Normal(0, 1)
+	sigma ~ Exponential(1)
+	for i in eachindex(Y)
+		Y[i] ~ Normal(a + b_CY * C[i] + b_XY * X[i], sigma)
+	end
+end
+
 # ╔═╡ e75cdf43-12d6-55a8-8726-5e0f3cf8528e
 begin
-	m6_14 = Regression(df1.Y, (b_CY = df1.C, b_XY = df1.X), 1.0, 1.0)
-	chn6_14 = turing_sample(m6_14; rng = Xoshiro(614))
+	chn6_14 = turing_sample(m6_14(df1.Y, df1.C, df1.X); rng = Xoshiro(614))
 	turing_summary(chn6_14)
 end
 
@@ -253,10 +274,20 @@ model {
 ```
 """
 
+# ╔═╡ 61a5345f-5643-4863-a305-a20a02768f08
+@model function m6_15(Y, A, X)
+	a ~ Normal(0, 1)
+	b_AC ~ Normal(0, 1)
+	b_XY ~ Normal(0, 1)
+	sigma ~ Exponential(1)
+	for i in eachindex(Y)
+		Y[i] ~ Normal(a + b_AC * A[i] + b_XY * X[i], sigma)
+	end
+end
+
 # ╔═╡ b0eb7fc5-c9c8-5304-81ef-36596fc15d40
 begin
-	m6_15 = Regression(df1.Y, (b_AC = df1.A, b_XY = df1.X), 1.0, 1.0)
-	chn6_15 = turing_sample(m6_15; rng = Xoshiro(615))
+	chn6_15 = turing_sample(m6_15(df1.Y, df1.A, df1.X); rng = Xoshiro(615))
 	turing_summary(chn6_15)
 end
 
@@ -400,10 +431,20 @@ model {
 ```
 """
 
+# ╔═╡ 8a95e1dd-a6cc-4621-a0e0-7e2680f65f72
+@model function m6_17(D, S, W)
+	a ~ Normal(0, 0.2)
+	b_SW ~ Normal(0, 0.5)
+	b_WD ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + b_SW * S[i] + b_WD * W[i], sigma)
+	end
+end
+
 # ╔═╡ cf65033b-ec82-53d7-b401-fc38e731e90d
 begin
-	m6_17 = Regression(df2.D_s, (b_SW = df2.S_s, b_WD = df2.W_s), 0.2, 0.5)
-	chn6_17 = turing_sample(m6_17; rng = Xoshiro(617))
+	chn6_17 = turing_sample(m6_17(df2.D_s, df2.S_s, df2.W_s); rng = Xoshiro(617))
 	turing_summary(chn6_17)
 end
 
@@ -439,10 +480,21 @@ model {
 ```
 """
 
+# ╔═╡ 792d509f-73db-4624-8474-3ac2e92a92aa
+@model function m6_18(D, M, A, W)
+	a ~ Normal(0, 0.2)
+	b_MD ~ Normal(0, 0.5)
+	b_AD ~ Normal(0, 0.5)
+	b_WD ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + b_MD * M[i] + b_AD * A[i] + b_WD * W[i], sigma)
+	end
+end
+
 # ╔═╡ eb1df5d6-3b45-53a3-8f57-4313a1909b63
 begin
-	m6_18 = Regression(df2.D_s, (b_MD = df2.M_s, b_AD = df2.A_s, b_WD = df2.W_s), 0.2, 0.5)
-	chn6_18 = turing_sample(m6_18; rng = Xoshiro(618))
+	chn6_18 = turing_sample(m6_18(df2.D_s, df2.M_s, df2.A_s, df2.W_s); rng = Xoshiro(618))
 	turing_summary(chn6_18)
 end
 
@@ -674,10 +726,13 @@ end
 # ╠═4c519158-b87f-57eb-a761-33399d5675fa
 # ╟─f8b73543-ac82-5401-bb59-2dc05d86b5c0
 # ╟─592a5370-b61d-513a-8759-f45bc080b3b4
+# ╠═23fc15cf-b653-4027-a096-172f5708ac5c
 # ╠═e7a83732-3a75-5d7f-a7ad-10a8df69e582
 # ╟─8438dd46-0509-50ff-be9b-ec85b97131c7
+# ╠═cb9da939-2f6c-47ec-8bd1-b99e7645fb42
 # ╠═e75cdf43-12d6-55a8-8726-5e0f3cf8528e
 # ╟─869e1cc2-376b-544c-8345-b70003318ac7
+# ╠═61a5345f-5643-4863-a305-a20a02768f08
 # ╠═b0eb7fc5-c9c8-5304-81ef-36596fc15d40
 # ╠═27a8d6a1-4eeb-5e4c-acb6-f6583e44cf39
 # ╟─64736eae-ceb1-57ae-8d8a-c546fda77eb8
@@ -704,8 +759,10 @@ end
 # ╠═dd280e83-c65e-5124-8540-8ec18cb60312
 # ╟─acb00724-6393-57d7-a7b7-09f50ab07324
 # ╟─936f0151-4cad-5bb1-960e-2373b9710ea9
+# ╠═8a95e1dd-a6cc-4621-a0e0-7e2680f65f72
 # ╠═cf65033b-ec82-53d7-b401-fc38e731e90d
 # ╟─80212b28-b1c1-5bf1-840b-aadfb590296a
+# ╠═792d509f-73db-4624-8474-3ac2e92a92aa
 # ╠═eb1df5d6-3b45-53a3-8f57-4313a1909b63
 # ╠═7d178e20-2f4d-55c3-9b3b-19b08878b646
 # ╟─9d81788d-25c7-513f-a744-bd852419105d

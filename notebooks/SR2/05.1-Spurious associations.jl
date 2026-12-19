@@ -54,45 +54,15 @@ describe(waffles)
 
 # ╔═╡ 13a90794-bdc9-58a9-a4af-207d51ae2f74
 md"""
-##### One Turing model for the regressions of this chapter
+##### The Turing models
 
-Most Stan models of the CmdStan notebook have the same form: an outcome, an intercept `a`, one slope per predictor, and `sigma`, with the priors `a ~ normal(0, a_sd)`, each slope `~ normal(0, b_sd)` and `sigma ~ exponential(1)`. For example m5.3:
+Each Stan model of the CmdStan notebook is directly followed by its Turing version. The `data` block becomes the arguments of the model, and each `~` statement has its counterpart. `sigma ~ Exponential(1)` constrains `sigma` to be positive; `a` and the slopes are unconstrained. Stan's `exponential(1)` is a rate; Julia's `Exponential` takes the scale, which is the same for a rate of 1.
 
-```stan
-model {
-  vector[N] mu = a + bA * A + bM * M;
-  a ~ normal( 0 , 0.2 );
-  bA ~ normal( 0 , 0.5 );
-  bM ~ normal( 0 , 0.5 );
-  sigma ~ exponential( 1 );
-  D ~ normal( mu , sigma );
-}
-```
-
-So one model serves them all: `Regression`, from the support package. Its predictors are a NamedTuple keyed by the name of their slope: `(bA = A, bM = M)` gives the parameters `a`, `bA`, `bM` and `sigma` of m5.3. `turing_sample(m)` samples it, `turing_model(m)` is the Turing model itself. `sigma ~ Exponential(1)` constrains `sigma` to be positive; `a` and the slopes are unconstrained. Stan's `exponential(1)` is a rate; Julia's `Exponential` takes the scale, which is the same for a rate of 1.
-
-The definition, in the support package (the predictors are the columns of the matrix `X`, the slopes the vector `b`; `turing_sample(m)` renames `b[1]`, `b[2]`, … after the keys of the NamedTuple):
+Many models of chapters 5 and 6 have the same form: an outcome, an intercept `a`, one slope per predictor, and `sigma`. They are written out here to show each model next to its Stan version. For your own models of this form, the support package has a shortcut, `Regression`. With it, m5.3 below would be:
 
 ```julia
-struct Regression{X <: NamedTuple}
-    y::Vector{Float64}       # outcome (empty: sample the priors)
-    x::X                     # predictors, keyed by the name of their slope
-    a_prior::Normal{Float64}
-    b_prior::Normal{Float64}
-end
-
-Regression(y, x::NamedTuple, a_sd::Real, b_sd::Real) =
-    Regression(y, x, Normal(0, a_sd), Normal(0, b_sd))
-
-@model function regression_model(y, X, a_prior, b_prior)
-    a ~ a_prior
-    b ~ filldist(b_prior, size(X, 2))
-    sigma ~ Exponential(1)
-    mu = a .+ X * b
-    for i in eachindex(y)
-        y[i] ~ Normal(mu[i], sigma)
-    end
-end
+m5_3 = Regression(D, (bA = A, bM = M), 0.2, 0.5)   # prior sds of a and of the slopes
+chn5_3 = turing_sample(m5_3)
 ```
 """
 
@@ -124,10 +94,19 @@ The Stan model `stan5_0` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ db921629-3152-47a5-9cee-91bc4af16632
+@model function m5_0(D, W)
+	a ~ Normal(0, 5)
+	bW ~ Normal(0, 5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + bW * W[i], sigma)
+	end
+end
+
 # ╔═╡ ab3228fe-424c-59a0-9d95-f8e2bc689b38
 begin
-	m5_0 = Regression(waffles.Divorce, (bW = waffles.Whpm,), 5.0, 5.0)
-	chn5_0 = turing_sample(m5_0; rng = Xoshiro(50))
+	chn5_0 = turing_sample(m5_0(waffles.Divorce, waffles.Whpm); rng = Xoshiro(50))
 	turing_summary(chn5_0)
 end
 
@@ -195,10 +174,17 @@ The Stan model `stan5_1_1` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ 19afcebd-c569-4597-b18d-a64662edbee2
+@model function m5_1_1()
+	# No likelihood, so no data: the model samples the priors
+	a ~ Normal(0, 0.2)
+	bA ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+end
+
 # ╔═╡ 535e77eb-879b-5495-81f5-575b3d9d1268
 begin
-	m5_1_1 = Regression(Float64[], (bA = waffles.MedianAgeMarriage_s,), 0.2, 0.5)
-	chn5_1_1 = turing_sample(m5_1_1; rng = Xoshiro(511))
+	chn5_1_1 = turing_sample(m5_1_1(); rng = Xoshiro(511))
 	turing_summary(chn5_1_1)
 end
 
@@ -259,10 +245,19 @@ The Stan model `stan5_1` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ ce312ead-24b2-4116-81f1-319da6aebf84
+@model function m5_1(D, A)
+	a ~ Normal(0, 0.2)
+	bA ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + bA * A[i], sigma)
+	end
+end
+
 # ╔═╡ 9845d571-f763-5cf6-bdf3-839ee8f546f9
 begin
-	m5_1 = Regression(waffles.Divorce_s, (bA = waffles.MedianAgeMarriage_s,), 0.2, 0.5)
-	chn5_1 = turing_sample(m5_1; rng = Xoshiro(51))
+	chn5_1 = turing_sample(m5_1(waffles.Divorce_s, waffles.MedianAgeMarriage_s); rng = Xoshiro(51))
 	turing_summary(chn5_1)
 end
 
@@ -320,10 +315,19 @@ The Stan model `stan5_2` of the CmdStan notebook:
 ```
 """
 
+# ╔═╡ ea4cd02d-332c-4ab9-955b-f80e8c0218bf
+@model function m5_2(D, M)
+	a ~ Normal(0, 0.2)
+	bM ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + bM * M[i], sigma)
+	end
+end
+
 # ╔═╡ e6074ba6-ceb4-50f8-ae33-f50a19ac8324
 begin
-	m5_2 = Regression(waffles.Divorce_s, (bM = waffles.Marriage_s,), 0.2, 0.5)
-	chn5_2 = turing_sample(m5_2; rng = Xoshiro(52))
+	chn5_2 = turing_sample(m5_2(waffles.Divorce_s, waffles.Marriage_s); rng = Xoshiro(52))
 	turing_summary(chn5_2)
 end
 
@@ -517,10 +521,20 @@ model {
 ```
 """
 
+# ╔═╡ b006d5cf-6ac7-46bb-9839-cfe48f7b6b8a
+@model function m5_3(D, A, M)
+	a ~ Normal(0, 0.2)
+	bA ~ Normal(0, 0.5)
+	bM ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + bA * A[i] + bM * M[i], sigma)
+	end
+end
+
 # ╔═╡ 90ac4caf-8bb7-55d7-a8d0-051416a1b38d
 begin
-	m5_3 = Regression(waffles.Divorce_s, (bA = waffles.MedianAgeMarriage_s, bM = waffles.Marriage_s), 0.2, 0.5)
-	chn5_3 = turing_sample(m5_3; rng = Xoshiro(53))
+	chn5_3 = turing_sample(m5_3(waffles.Divorce_s, waffles.MedianAgeMarriage_s, waffles.Marriage_s); rng = Xoshiro(53))
 	turing_summary(chn5_3)
 end
 
@@ -593,10 +607,19 @@ model {
 ```
 """
 
+# ╔═╡ 4f606fd9-734d-4e6d-b689-2bb714aab7e6
+@model function m5_4(M, A)
+	a ~ Normal(0, 0.2)
+	bAM ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(M)
+		M[i] ~ Normal(a + bAM * A[i], sigma)
+	end
+end
+
 # ╔═╡ 4db92bdf-9638-5831-a665-9945e90264f3
 begin
-	m5_4 = Regression(waffles.Marriage_s, (bAM = waffles.MedianAgeMarriage_s,), 0.2, 0.5)
-	chn5_4 = turing_sample(m5_4; rng = Xoshiro(54))
+	chn5_4 = turing_sample(m5_4(waffles.Marriage_s, waffles.MedianAgeMarriage_s); rng = Xoshiro(54))
 	turing_summary(chn5_4)
 end
 
@@ -631,10 +654,19 @@ model {
 ```
 """
 
+# ╔═╡ d6ed0758-4d09-4cae-8f28-f99bfe23c784
+@model function m5_5(A, M)
+	a ~ Normal(0, 0.2)
+	bMA ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(A)
+		A[i] ~ Normal(a + bMA * M[i], sigma)
+	end
+end
+
 # ╔═╡ 17aa93c9-4dc2-5bcc-b932-f6ac086e768d
 begin
-	m5_5 = Regression(waffles.MedianAgeMarriage_s, (bMA = waffles.Marriage_s,), 0.2, 0.5)
-	chn5_5 = turing_sample(m5_5; rng = Xoshiro(55))
+	chn5_5 = turing_sample(m5_5(waffles.MedianAgeMarriage_s, waffles.Marriage_s); rng = Xoshiro(55))
 	turing_summary(chn5_5)
 end
 
@@ -687,10 +719,19 @@ model {
 ```
 """
 
+# ╔═╡ 45364f14-5633-4001-95dd-d3ffea2ac94f
+@model function m5_5a(D, M_res)
+	a ~ Normal(0, 0.2)
+	b ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + b * M_res[i], sigma)
+	end
+end
+
 # ╔═╡ c9ea0ccc-a957-582a-b52c-181e5e1c5080
 begin
-	m5_5a = Regression(res_df.D, (b = res_df.AM_res,), 0.2, 0.5)
-	chn5_5a = turing_sample(m5_5a; rng = Xoshiro(551))
+	chn5_5a = turing_sample(m5_5a(res_df.D, res_df.AM_res); rng = Xoshiro(551))
 	turing_summary(chn5_5a)
 end
 
@@ -725,10 +766,19 @@ model {
 ```
 """
 
+# ╔═╡ 6e58bf9a-094f-4e26-9b8e-bf175153b76b
+@model function m5_5b(D, MA_res)
+	a ~ Normal(0, 0.2)
+	b ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(D)
+		D[i] ~ Normal(a + b * MA_res[i], sigma)
+	end
+end
+
 # ╔═╡ d3d6ada3-3369-50de-ad0e-ef0e38b2301f
 begin
-	m5_5b = Regression(res_df.D, (b = res_df.MA_res,), 0.2, 0.5)
-	chn5_5b = turing_sample(m5_5b; rng = Xoshiro(552))
+	chn5_5b = turing_sample(m5_5b(res_df.D, res_df.MA_res); rng = Xoshiro(552))
 	turing_summary(chn5_5b)
 end
 
@@ -899,7 +949,7 @@ md" #### Julia code snippet 5.19"
 
 # ╔═╡ b6cbdf97-5f9e-5e85-8caf-e24ab70b53b9
 md"""
-m5.3_A has two outcomes, M and D, each with its own regression: a model of the whole DAG A → M → D, A → D. The generic `Regression` has one outcome, so this model is written out:
+m5.3_A has two outcomes, M and D, each with its own regression: a model of the whole DAG A → M → D, A → D.
 """
 
 # ╔═╡ a465f4ec-e68b-5ba9-a40a-44e85c5af891
@@ -1388,6 +1438,7 @@ end
 # ╠═dcc47353-cb91-5e78-81cf-6494815b7900
 # ╟─13a90794-bdc9-58a9-a4af-207d51ae2f74
 # ╟─d1f5d74b-8f13-51ce-8925-80aace39a98b
+# ╠═db921629-3152-47a5-9cee-91bc4af16632
 # ╠═ab3228fe-424c-59a0-9d95-f8e2bc689b38
 # ╠═c432a521-5f69-5493-830a-14456c4b0c97
 # ╠═0c1e93a4-e469-59ec-823a-52e1b22b8669
@@ -1396,17 +1447,20 @@ end
 # ╠═ca2dc0e3-01a5-5a44-8a37-eb5ba0bf2b8b
 # ╟─63ed142d-5484-52e3-95c8-a9befee8f57a
 # ╟─969f7cd8-0dc4-5801-b630-a17f0eddf56d
+# ╠═19afcebd-c569-4597-b18d-a64662edbee2
 # ╠═535e77eb-879b-5495-81f5-575b3d9d1268
 # ╠═5d1c1d39-2a61-54e6-ac6f-6aac8d3cea50
 # ╟─f113f2dc-2abe-57f9-80a8-b6d4dc943de4
 # ╟─a6ed07a5-b9d6-5f67-9eea-ae3637a9455e
 # ╠═07299d9e-2f2e-5481-9733-870892c9b5df
 # ╟─296c84f3-2d98-569c-a406-26b25c8e28a5
+# ╠═ce312ead-24b2-4116-81f1-319da6aebf84
 # ╠═9845d571-f763-5cf6-bdf3-839ee8f546f9
 # ╠═2cd136c1-1e39-5186-aff6-fa954acbd5b8
 # ╠═7ff2c7bf-135e-5035-82b0-b01bb63a5e97
 # ╟─8f70aba9-01da-5876-aadb-3ddff693acd0
 # ╟─8dc64906-9594-5af4-82d4-29c61c86eb37
+# ╠═ea4cd02d-332c-4ab9-955b-f80e8c0218bf
 # ╠═e6074ba6-ceb4-50f8-ae33-f50a19ac8324
 # ╠═7574095e-6356-5385-8a2c-f22345b0862f
 # ╠═0886bc2f-a0f4-5c71-a594-a327a4f6fa36
@@ -1440,6 +1494,7 @@ end
 # ╠═150ec177-0fc0-58c3-b7c6-7e1d56215986
 # ╟─44a4948a-d361-52af-8de9-8e78cebcc9d5
 # ╟─ec89fffe-0d5e-57dd-9e33-c1f97c512417
+# ╠═b006d5cf-6ac7-46bb-9839-cfe48f7b6b8a
 # ╠═90ac4caf-8bb7-55d7-a8d0-051416a1b38d
 # ╠═6c045f71-bd3e-5801-9598-929ab449a9a7
 # ╟─3710906b-bb63-5466-9c2d-d20f51706155
@@ -1450,17 +1505,21 @@ end
 # ╠═451e2990-d602-5edf-a56a-74c5e6d531dd
 # ╟─2942e94e-7c1c-552b-a6f3-beb20085d698
 # ╟─7d7820c6-4edd-58c1-807b-d9ecc1b489e2
+# ╠═4f606fd9-734d-4e6d-b689-2bb714aab7e6
 # ╠═4db92bdf-9638-5831-a665-9945e90264f3
 # ╠═7e9a8a76-a372-59bd-92de-d206cc0e1e7a
 # ╟─fb2c0d65-dd80-5c64-87cd-eb1f9d6577b4
+# ╠═d6ed0758-4d09-4cae-8f28-f99bfe23c784
 # ╠═17aa93c9-4dc2-5bcc-b932-f6ac086e768d
 # ╠═f9408dc8-99ee-56dd-abe7-a6d8ae93a5cf
 # ╟─15ffcb05-485c-562f-ac01-d191b6d58ec9
 # ╠═b7a30682-2caa-5540-8145-e6a7c98262a1
 # ╟─7d15c9c2-97fe-5663-8900-0d6853d741c0
+# ╠═45364f14-5633-4001-95dd-d3ffea2ac94f
 # ╠═c9ea0ccc-a957-582a-b52c-181e5e1c5080
 # ╠═01380254-fc1b-584e-b275-d6e17013b7b0
 # ╟─10f57140-5265-5810-9ae6-cf9db97d7865
+# ╠═6e58bf9a-094f-4e26-9b8e-bf175153b76b
 # ╠═d3d6ada3-3369-50de-ad0e-ef0e38b2301f
 # ╠═d0e14fdf-4bcc-511d-a99c-51e1bdd3145a
 # ╠═c757cb84-11c4-5765-aabf-68a3a089236f

@@ -189,7 +189,7 @@ md" #### Julia code snippet 6.24"
 
 # ╔═╡ 7b5223e4-ae85-5396-bda1-1aae3fe7debc
 md"""
-The Stan model m6.10 of the CmdStan notebook, without marriage status: a `Regression` with priors `Normal(0, 1)` for `a` and `Normal(0, 2)` for `bA`.
+The Stan model m6.10 of the CmdStan notebook, without marriage status:
 
 ```stan
 data {
@@ -213,10 +213,19 @@ model {
 ```
 """
 
+# ╔═╡ 9cc9ea41-6870-488b-8623-8e7c27011df2
+@model function m6_10(happiness, A)
+	a ~ Normal(0, 1)
+	bA ~ Normal(0, 2)
+	sigma ~ Exponential(1)
+	for i in eachindex(happiness)
+		happiness[i] ~ Normal(a + bA * A[i], sigma)
+	end
+end
+
 # ╔═╡ 7dc06b21-0c2b-5899-956b-afb35690ad10
 begin
-	m6_10 = Regression(df2.happiness, (bA = df2.A,), Normal(0, 1), Normal(0, 2))
-	chn6_10 = turing_sample(m6_10; rng = Xoshiro(610))
+	chn6_10 = turing_sample(m6_10(df2.happiness, df2.A); rng = Xoshiro(610))
 	turing_summary(chn6_10)
 end
 
@@ -316,7 +325,7 @@ md" #### Julia code snippet 6.27"
 
 # ╔═╡ 41cabc54-c63b-55d0-bffa-f93ee8202112
 md"""
-The Stan model m6.11 of the CmdStan notebook, a `Regression`:
+The Stan model m6.11 of the CmdStan notebook:
 
 ```stan
 data {
@@ -343,10 +352,20 @@ model {
 ```
 """
 
+# ╔═╡ 052c734b-9910-41af-8e2d-004f6f3ef5a0
+@model function m6_11(C, P, G)
+	a ~ Normal(0, 1)
+	b_PC ~ Normal(0, 1)
+	b_GC ~ Normal(0, 1)
+	sigma ~ Exponential(1)
+	for i in eachindex(C)
+		C[i] ~ Normal(a + b_PC * P[i] + b_GC * G[i], sigma)
+	end
+end
+
 # ╔═╡ f2dcdde1-3b23-5a6f-8a8f-7655a8a49dea
 begin
-	m6_11 = Regression(df3.C, (b_PC = df3.P, b_GC = df3.G), 1.0, 1.0)
-	chn6_11 = turing_sample(m6_11; rng = Xoshiro(611))
+	chn6_11 = turing_sample(m6_11(df3.C, df3.P, df3.G); rng = Xoshiro(611))
 	turing_summary(chn6_11)
 end
 
@@ -422,10 +441,21 @@ model {
 ```
 """
 
+# ╔═╡ 0f3af9ee-150c-4f67-9b7d-2072c5b5a550
+@model function m6_12(C, P, G, U)
+	a ~ Normal(0, 1)
+	b_PC ~ Normal(0, 1)
+	b_GC ~ Normal(0, 1)
+	b_U ~ Normal(0, 1)
+	sigma ~ Exponential(1)
+	for i in eachindex(C)
+		C[i] ~ Normal(a + b_PC * P[i] + b_GC * G[i] + b_U * U[i], sigma)
+	end
+end
+
 # ╔═╡ 9265c627-5767-5f8b-b8f9-e1b43bbf01f2
 begin
-	m6_12 = Regression(df3.C, (b_PC = df3.P, b_GC = df3.G, b_U = df3.U), 1.0, 1.0)
-	chn6_12 = turing_sample(m6_12; rng = Xoshiro(612))
+	chn6_12 = turing_sample(m6_12(df3.C, df3.P, df3.G, df3.U); rng = Xoshiro(612))
 	turing_summary(chn6_12)
 end
 
@@ -614,17 +644,20 @@ end
 # ╠═9d819e96-4ea7-5078-9483-78a9395583e1
 # ╟─c99bc2b8-1e7a-53c9-9954-4d4aac21d1f1
 # ╟─7b5223e4-ae85-5396-bda1-1aae3fe7debc
+# ╠═9cc9ea41-6870-488b-8623-8e7c27011df2
 # ╠═7dc06b21-0c2b-5899-956b-afb35690ad10
 # ╟─2ac78383-7874-5628-b9d8-14250add67cb
 # ╟─c032a405-57b6-5c6b-964c-7f33bec5ee7c
 # ╠═d4130c37-2c50-5950-84d8-c60fbcb8203f
 # ╟─260bae65-4855-58e9-8ed4-562096e84a68
 # ╟─41cabc54-c63b-55d0-bffa-f93ee8202112
+# ╠═052c734b-9910-41af-8e2d-004f6f3ef5a0
 # ╠═f2dcdde1-3b23-5a6f-8a8f-7655a8a49dea
 # ╠═eb8dce21-a510-5dc0-a765-76c588566f2e
 # ╠═c1b6cd97-b573-5efd-b0bf-1a34f8d0f221
 # ╟─45012662-cb8f-51c5-a18d-aa967f39c70e
 # ╟─fa3a2ef1-041e-5265-a64a-adf5c266ff36
+# ╠═0f3af9ee-150c-4f67-9b7d-2072c5b5a550
 # ╠═9265c627-5767-5f8b-b8f9-e1b43bbf01f2
 # ╟─0b9ecb2f-3b9b-5073-8633-775c4b1d8a17
 # ╟─7bfc8a8e-00b7-539d-954d-88e415738620

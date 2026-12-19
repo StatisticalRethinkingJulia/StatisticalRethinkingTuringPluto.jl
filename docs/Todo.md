@@ -12,17 +12,17 @@ The models of the StatisticalRethinkingCmdStanPluto notebooks (`notebooks/SR2`) 
 | 04.3 Gaussian model of height | [x] m4.1, m4.1_1, m4.2; quadratic approximation with `turing_quap`; Stan's bounds on mu as truncated priors |
 | 04.4 Linear prediction | [x] m4.3a/b/c (priors), m4.3, m4.3log_b; quadratic approximation with `turing_quap` (init at the data) |
 | 04.5 Curves from lines | [x] m4.5 (linear, quadratic, cubic), m4.7, m4.7alt; quadratic approximation with `turing_quap` |
-| 05.1 Spurious associations | [x] m5.0, m5.1.1, m5.1 - m5.5, m5.5a, m5.5b with `Regression`; m5.3_A as a `@model` |
-| 05.2 Masked relationships | [x] m5.5_draft, m5.5.1, m5.5.2, m5.5 - m5.7 with `Regression`; m5.7_A as a `@model` |
+| 05.1 Spurious associations | [x] m5.0, m5.1.1, m5.1 - m5.5, m5.5a, m5.5b; m5.3_A |
+| 05.2 Masked relationships | [x] m5.5_draft, m5.5.1, m5.5.2, m5.5 - m5.7; m5.7_A |
 | 05.3 Categorical variables | [x] m5.8, m5.9, m5.10: index variables with `filldist` |
-| 06.1 Multicollinearity | [x] m6.0 - m6.5 with `Regression` (m6.1 at maximum tree depth, as in Stan) |
+| 06.1 Multicollinearity | [x] m6.0 - m6.5 (m6.1 at maximum tree depth, as in Stan) |
 | 06.2 Post-treatment bias | [x] m6.6, m6.7, m6.8; `LogNormal` priors give the positive constraint |
-| 06.3 Collider bias | [x] m6.9 (index variable with `filldist`); m6.10 - m6.12 with `Regression` |
-| 06.4 Confronting confounding | [x] m6.13 - m6.15, m6.17, m6.18 with `Regression` |
+| 06.3 Collider bias | [x] m6.9 (index variable with `filldist`); m6.10 - m6.12 |
+| 06.4 Confronting confounding | [x] m6.13 - m6.15, m6.17, m6.18 |
 | 07.1 The problem with parameters | [x] m7.1; m7.1 - m7.6 (Figure 7.3) as `Polynomial` with `turing_quap` |
 | 07.1b The problem with parameters | [x] m7.1 - m7.7 as `Polynomial`; m7.4, m7.5 diverge (as with DHMC and Stan) |
 | 07.2 Entropy and accuracy | [x] m7.1 - m7.6 lppd/PSIS with `pointwise_loglik` of `turing_quap` draws; m7.9; m7.16 train/test simulation (about 30 s) |
-| 07.4 Predictive accuracy and model comparison | [x] m7.19 (`Regression`), m6.6 - m6.8, m5.1 - m5.3, m5.3t; WAIC/PSIS with `pointwise_loglik` of `turing_quap` draws; all also with NUTS against Stan |
+| 07.4 Predictive accuracy and model comparison | [x] m7.19, m6.6 - m6.8, m5.1 - m5.3, m5.3t; WAIC/PSIS with `pointwise_loglik` of `turing_quap` draws; all also with NUTS against Stan |
 | 08 Conditional manatees | [x] m8.1 - m8.5 with `turing_quap` (WAIC, PSIS) and NUTS against Stan |
 | 09.1 - 09.3 | [x] no models: Metropolis and HMC by hand, ported unchanged |
 | 09.4 Easy HMC | [x] m9.1; chain table, pairplot, trace and trank plots |
