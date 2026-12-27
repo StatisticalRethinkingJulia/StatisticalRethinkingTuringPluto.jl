@@ -46,6 +46,9 @@ jobs:
       SRP_TIMEOUT: '5400'
     steps:
       - uses: actions/checkout@v7
+      # Before the first use of Julia: without TMPDIR the cache step can't update the registry.
+      - name: Create the log folder
+        run: mkdir -p "$TMPDIR"
 
       - uses: julia-actions/setup-julia@v3
         with:
@@ -61,7 +64,6 @@ jobs:
           ln -sfn "$GITHUB_WORKSPACE" ~/.julia/dev/StatisticalRethinkingTuringPluto
       - name: Instantiate the project
         run: |
-          mkdir -p "$TMPDIR"
           julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile(); Pkg.status()'
       - name: Run the notebooks
         run: julia --project=. test/runtests.jl
