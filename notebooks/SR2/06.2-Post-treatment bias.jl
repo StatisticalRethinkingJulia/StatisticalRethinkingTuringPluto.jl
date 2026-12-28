@@ -142,6 +142,7 @@ begin
 	chn6_6 = turing_sample(m6_6(df.h0, df.h1); rng = Xoshiro(66))
 	turing_summary(chn6_6)
 end
+
 # ╔═╡ cbcb8351-ebd5-5580-bfd1-fe8ebbf95f5a
 md" ## Julia code snippet 6.16"
 
@@ -199,6 +200,7 @@ begin
 	chn6_7 = turing_sample(m6_7(df.h0, df.h1, df.treatment, df.fungus); rng = Xoshiro(67))
 	turing_summary(chn6_7)
 end
+
 # ╔═╡ 80fbebcc-8145-5a66-bcb7-72f4ff2e892f
 begin
 	post6_7_df = posterior_df(chn6_7)
@@ -265,6 +267,7 @@ begin
 	chn6_8 = turing_sample(m6_8(df.h0, df.h1, df.treatment); rng = Xoshiro(68))
 	turing_summary(chn6_8)
 end
+
 # ╔═╡ 1c4e63ba-32d6-5bdc-acec-b70cfc8a4d9a
 begin
 	post6_8_df = posterior_df(chn6_8)

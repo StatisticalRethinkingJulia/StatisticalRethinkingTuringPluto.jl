@@ -168,6 +168,7 @@ begin
 	chn6_9 = turing_sample(m6_9(df2.happiness, df2.A, df2.mid, 2); rng = Xoshiro(69))
 	turing_summary(chn6_9)
 end
+
 # ╔═╡ 0ee5f982-b640-5624-be6c-1b6cbfcfffbe
 begin
 	post6_9_df = posterior_df(chn6_9)
