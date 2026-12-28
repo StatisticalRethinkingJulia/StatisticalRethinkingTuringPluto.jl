@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -435,6 +435,17 @@ md"""
 The Stan models of the CmdStan notebook against the Turing draws. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 4b671d96-f4d2-40dd-92ed-5564dcbd5d9e
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ 2a89e187-0f09-448b-80e6-e1a9eefc542d
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 75760a2f-4ec1-5210-8f0f-7d3f3fdae789
 stan9_2 = "
 data {
@@ -546,17 +557,6 @@ model {
 
 # ╔═╡ 9fc744c6-aac7-5414-84f4-95b73dfcd948
 stan5_8s2 = replace(stan5_8s, "real br;" => "real<lower=0> br;");
-
-# ╔═╡ 4b671d96-f4d2-40dd-92ed-5564dcbd5d9e
-# Set to true to fit the Stan models and compare them with the Turing results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ 2a89e187-0f09-448b-80e6-e1a9eefc542d
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 716af763-7a43-51f0-ab3a-c4b312476190
 if compare_stan

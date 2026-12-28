@@ -1,14 +1,8 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
-
-# ╔═╡ 1dc9b966-9a23-54a8-a689-0b4fc347f36d
-md" ## 8 - Conditional manatees (Turing)."
-
-# ╔═╡ 0d03e04e-3f93-503b-8d62-197703aab717
-md" ##### Set page layout for notebook."
 
 # ╔═╡ 2a7276e4-a213-5451-ab85-70546474ad99
 using Pkg
@@ -24,6 +18,12 @@ begin
 	# Support functions, data and Turing.jl
 	using StatisticalRethinkingTuringPlutoSupport
 end
+
+# ╔═╡ 1dc9b966-9a23-54a8-a689-0b4fc347f36d
+md" ## 8 - Conditional manatees (Turing)."
+
+# ╔═╡ 0d03e04e-3f93-503b-8d62-197703aab717
+md" ##### Set page layout for notebook."
 
 # ╔═╡ d0a365ef-b50e-5e19-8a20-43edba06971c
 notebook_layout(left = "max(10px, 5%)", right = "max(10px, 30%)")
@@ -759,6 +759,17 @@ md"""
 The models above are fitted with the quadratic approximation, as in the book. Here each Turing model is also sampled with NUTS and compared with Stan's NUTS draws, and the `turing_quap` modes with those of CmdStan.jl's `quap`. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ dab5174d-206b-4862-9214-1b9f862e1e0e
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ a545bbbe-e838-43dd-bc20-46ff8fb0c3d2
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 4ba88240-4651-5efb-86dc-94aa97c4188c
 stan8_1 = "
 data {
@@ -905,17 +916,6 @@ model {
 	blooms ~ normal(mu, sigma);
 }
 ";
-
-# ╔═╡ dab5174d-206b-4862-9214-1b9f862e1e0e
-# Set to true to fit the Stan models and compare them with the Turing results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ a545bbbe-e838-43dd-bc20-46ff8fb0c3d2
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 98b55f62-bf24-5acf-a36b-e98a9af14830
 if compare_stan
