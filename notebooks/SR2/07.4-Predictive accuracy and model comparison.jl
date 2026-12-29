@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -257,6 +257,17 @@ generated quantities {
 ```
 """
 
+# ╔═╡ 703daf5b-4c55-5fdb-8e47-3f7c1e63f441
+@model function m6_7(h0, h1, treatment, fungus)
+	a ~ LogNormal(0, 0.2)
+	bt ~ Normal(0, 0.5)
+	bf ~ Normal(0, 0.5)
+	sigma ~ Exponential(1)
+	for i in eachindex(h1)
+		h1[i] ~ Normal(h0[i] * (a + bt * treatment[i] + bf * fungus[i]), sigma)
+	end
+end
+
 # ╔═╡ 57b5519f-7db2-5f3d-8bfc-7d71aa1c10d3
 md"""
 The Stan model `stan6_8` of the CmdStan notebook:
@@ -297,17 +308,6 @@ generated quantities {
 	sigma ~ Exponential(1)
 	for i in eachindex(h1)
 		h1[i] ~ Normal(h0[i] * (a + bt * treatment[i]), sigma)
-	end
-end
-
-# ╔═╡ 703daf5b-4c55-5fdb-8e47-3f7c1e63f441
-@model function m6_7(h0, h1, treatment, fungus)
-	a ~ LogNormal(0, 0.2)
-	bt ~ Normal(0, 0.5)
-	bf ~ Normal(0, 0.5)
-	sigma ~ Exponential(1)
-	for i in eachindex(h1)
-		h1[i] ~ Normal(h0[i] * (a + bt * treatment[i] + bf * fungus[i]), sigma)
 	end
 end
 
@@ -579,6 +579,17 @@ md"""
 The models above are fitted with the quadratic approximation, as in the book. Here each Turing model is also sampled with NUTS and compared with Stan's NUTS draws, and the `turing_quap` modes with those of CmdStan.jl's `quap`. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 0dba7ea1-f7f4-481f-b788-4eaba86885b9
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ af925525-c0d6-4812-97b0-22000a88856e
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 7c6217a1-4b98-5bf9-adaa-06e251f6f8a2
 stan7_19 = "
 data {
@@ -734,17 +745,6 @@ generated quantities {
         log_lik[i] = student_t_lpdf(D[i] | 2, a + X[i] * b, sigma);
 }
 ";
-
-# ╔═╡ 0dba7ea1-f7f4-481f-b788-4eaba86885b9
-# Set to true to fit the Stan models and compare them with the Turing results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ af925525-c0d6-4812-97b0-22000a88856e
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ baef650b-d82f-507b-8c3a-c3d140422373
 if compare_stan

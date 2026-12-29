@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.1
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -168,6 +168,7 @@ begin
 	chn6_9 = turing_sample(m6_9(df2.happiness, df2.A, df2.mid, 2); rng = Xoshiro(69))
 	turing_summary(chn6_9)
 end
+
 # ╔═╡ 0ee5f982-b640-5624-be6c-1b6cbfcfffbe
 begin
 	post6_9_df = posterior_df(chn6_9)
@@ -469,6 +470,17 @@ md"""
 The Stan models of the CmdStan notebook, sampled with Stan, against the Turing draws. Needs a CmdStan installation (see the README).
 """
 
+# ╔═╡ 1557e132-761d-4454-bf78-200b3098df51
+# Set to true to fit the Stan models and compare them with the Turing results
+# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
+# set it with the environment variable SRP_STAN=true.
+compare_stan = get(ENV, "SRP_STAN", "false") == "true"
+
+# ╔═╡ b1348edf-21b6-44e0-b8cc-df706d2dc426
+if compare_stan
+	using CmdStan
+end
+
 # ╔═╡ 9961588c-6d67-5f7e-9a42-28c69c44fa66
 stan6_9 = "
 data {
@@ -568,17 +580,6 @@ model {
 	C ~ normal(mu, sigma);
 }
 ";
-
-# ╔═╡ 1557e132-761d-4454-bf78-200b3098df51
-# Set to true to fit the Stan models and compare them with the Turing results
-# (needs CmdStan.jl and a CmdStan installation, see the README). The notebook tests
-# set it with the environment variable SRP_STAN=true.
-compare_stan = get(ENV, "SRP_STAN", "false") == "true"
-
-# ╔═╡ b1348edf-21b6-44e0-b8cc-df706d2dc426
-if compare_stan
-	using CmdStan
-end
 
 # ╔═╡ 527680be-0633-5466-a853-1a181981a3f3
 if compare_stan
