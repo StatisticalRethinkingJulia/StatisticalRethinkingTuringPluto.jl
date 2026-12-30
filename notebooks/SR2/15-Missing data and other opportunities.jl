@@ -1134,7 +1134,8 @@ model {
 	k ~ Beta(2, 2)
 	for i in eachindex(notes)
 		if RC[i] == 0				# cat known present/absent
-			cat[i] ~ Bernoulli(k)
+			# no argument check: in the warmup k can be so close to 1 that it is rounded to 1
+			cat[i] ~ Bernoulli(k; check_args = false)
 			notes[i] ~ LogPoisson(a + b * cat[i])
 		else						# cat missing
 			@addlogprob! logsumexp((log(k) + poisson_log_lpmf(notes[i], a + b),
