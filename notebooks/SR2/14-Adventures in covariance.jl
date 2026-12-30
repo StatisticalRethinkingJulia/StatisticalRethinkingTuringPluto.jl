@@ -61,7 +61,12 @@ end
 # ╔═╡ 0e4c1c18-7fb8-57a4-89fd-a672744ef805
 # Multivariate normal distribution with covariance matrix L * L', as Stan's
 # multi_normal_cholesky (L lower triangular)
-mvnormal_chol(mu, L) = MvNormal(mu, Distributions.PDMats.PDMat(Cholesky(LowerTriangular(L))))
+function mvnormal_chol(mu, L)
+	# At an extreme step a diagonal element can be rounded to 0, and a singular matrix gives an
+	# error. With the smallest number instead the log density is -Inf: the sampler rejects the point
+	d = map(x -> iszero(x) ? oftype(x, floatmin(Float64)) : zero(x), diag(L))
+	MvNormal(mu, Distributions.PDMats.PDMat(Cholesky(LowerTriangular(L + Diagonal(d)))))
+end
 
 # ╔═╡ 99078fbc-6b35-5679-a5a1-6f5b2e6cedf4
 begin
