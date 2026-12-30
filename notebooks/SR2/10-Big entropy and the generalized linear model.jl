@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ b8507c89-141e-540d-a921-45e23c5e5edc

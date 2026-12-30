@@ -23,7 +23,7 @@ begin
 	using MonteCarloMeasurements: Particles
 
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ 87179cf6-6541-58b0-8209-506c2b3f70f1

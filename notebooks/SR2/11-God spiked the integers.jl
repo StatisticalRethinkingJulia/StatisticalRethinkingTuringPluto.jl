@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ eae0b2e0-3b77-5010-91f6-1449da3c23ec
@@ -36,7 +36,7 @@ md"""
 Two things recur in the translations:
 
 * Stan's `x ~ bernoulli_logit(eta)` is `x ~ BernoulliLogit(eta)`.
-* `k ~ Binomial(n, logistic(eta))` fails when `logistic(eta)` rounds to 1, which happens during warmup. Turing's `BinomialLogit(n, eta)` and `LogPoisson(eta)` are Stan's `binomial_logit` and `poisson_log`: distributions on the scale of the linear predictor. Stan's `categorical_logit(s)` is `Distributions.Categorical(softmax(s))`; the support package also has `categorical_logit_lpmf(k, s)` (`s[k] - logsumexp(s)`), for `@addlogprob!`.
+* `k ~ Binomial(n, logistic(eta))` fails when `logistic(eta)` rounds to 1, which happens during warmup. Turing's `BinomialLogit(n, eta)` and `LogPoisson(eta)` are Stan's `binomial_logit` and `poisson_log`: distributions on the scale of the linear predictor. Stan's `categorical_logit(s)` is `Distributions.Categorical(softmax(s))`; StatisticalRethinking.jl also has `categorical_logit_lpmf(k, s)` (`s[k] - logsumexp(s)`), for `@addlogprob!`.
 """
 
 # ╔═╡ a14880f4-12f9-5a36-84e4-af37cb675a2c
@@ -1200,7 +1200,7 @@ md" ### 11.3.1 - Predictors matched to outcomes."
 md" #### Julia code snippet 11.55"
 
 # ╔═╡ 2ffd4cfb-19d1-5a0d-8db6-4310673a1a50
-md" `softmax` comes with the support package (from StatsFuns.jl)."
+md" `softmax` comes with StatisticalRethinking.jl (from StatsFuns.jl)."
 
 # ╔═╡ f1280d36-19b3-5662-9eda-7dba0171b435
 begin

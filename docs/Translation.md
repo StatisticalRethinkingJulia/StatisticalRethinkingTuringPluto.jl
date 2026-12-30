@@ -35,8 +35,8 @@ cell, directly followed by the cell with its Turing model. The Stan programs
 themselves are run at the end of the notebook with `compare_with_stan`, to
 compare the posteriors. These cells only run when `compare_stan` is `true` (the
 environment variable `SRP_STAN=true`, or set it in its cell); only then is
-CmdStan.jl loaded (`using CmdStan`, which also loads the CmdStan extension of the
-support package, with `compare_with_stan` and the other Stan functions).
+CmdStan.jl loaded (`using CmdStan`, which also loads the CmdStan extension of
+StatisticalRethinking.jl, with `compare_with_stan` and the other Stan functions).
 CmdStan.jl is not a dependency of this project: add it to your default
 environment to run them. The notebook ends with `stan_timing`, the elapsed times
 of both runs:
@@ -128,7 +128,7 @@ are named `a.1`, `a.2`, …, as in Stan's `posterior_df`. See the 05.3 notebook.
 
 Many models of chapters 5 and 6 differ only in their predictors and priors. The
 notebooks write each one out, next to its Stan version. For your own models of
-this form, the support package has a shortcut, `Regression`. Its predictors are
+this form, StatisticalRethinking.jl has a shortcut, `Regression`. Its predictors are
 a NamedTuple keyed by the name of their slope; `turing_sample(m)` and
 `turing_quap(m)` name the slopes after those keys:
 
