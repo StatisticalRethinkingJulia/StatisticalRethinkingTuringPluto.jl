@@ -25,7 +25,7 @@ begin
 	# Stan specific
 	
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ f0496e00-0efe-5987-a3e9-ea0615d35473

@@ -13,7 +13,7 @@ Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingTuringPluto"))
 # ╔═╡ a83f6432-9fc4-5d2f-9422-6c3f11a41885
 begin
     using CairoMakie
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ 0ebf7f48-5ce7-5650-bd47-6c30f62363a0

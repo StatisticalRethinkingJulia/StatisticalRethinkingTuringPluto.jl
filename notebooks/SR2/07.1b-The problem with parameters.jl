@@ -27,7 +27,7 @@ begin
 	using SplitApplyCombine
 	
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ dede5bf4-1d76-5e8b-b219-bdcf3c68e3e0

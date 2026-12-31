@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ 0f67158b-ffbe-5a9b-b1a5-d368b40efddc
@@ -295,7 +295,7 @@ lppd_res[1, :]
 md"
 !!! note
 
-	Take a look at these runs using `psisloo()` from StatisticalRethinkingTuringPlutoSupport, which uses PSIS.jl. This is explained later in chapter 7.
+	Take a look at these runs using `psisloo()` from StatisticalRethinking.jl, which uses PSIS.jl. This is explained later in chapter 7.
 "
 
 # ╔═╡ 110961c5-b9d5-5d3d-bd79-f46a429d0f3b
@@ -433,7 +433,7 @@ model {
 end
 
 # ╔═╡ 6b6757cd-3deb-5d8a-836e-d5f016272220
-# Same simulation as `sim_train_test` in StatisticalRethinkingTuringPlutoSupport, but it also
+# Same simulation as `sim_train_test` in StatisticalRethinking.jl, but it also
 # returns the outcomes of the test set: (y_train, x_train, y_test, x_test).
 function sim_train_test_split(; N=20, K=5, rho=[0.15, -0.4])
     n_dim = max(1 + length(rho), K + 1)
@@ -506,7 +506,7 @@ begin
 	chn7_9 = turing_sample(m7_9(y, x_train); rng = Xoshiro(79))
 	begin
 
-		# use `logprob()` from StatisticalRethinkingTuringPlutoSupport
+		# use `logprob()` from StatisticalRethinking.jl
 
 		post7_9_df = posterior_df(chn7_9)
 		lp_train = logprob(post7_9_df, x_train, y, data.K)

@@ -17,7 +17,7 @@ begin
     using LaTeXStrings
 
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ e43995e3-97d4-5afc-82cf-53a323e6142a

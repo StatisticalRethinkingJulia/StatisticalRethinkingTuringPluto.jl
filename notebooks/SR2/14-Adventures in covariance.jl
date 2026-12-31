@@ -19,7 +19,7 @@ begin
 	import CausalInference
 
 	# Support functions, data and Turing.jl
-	using StatisticalRethinkingTuringPlutoSupport
+	using StatisticalRethinking, Turing, MCMCChains
 end
 
 # ╔═╡ 4d831c8f-3312-56d9-8381-e829a220cfe9
